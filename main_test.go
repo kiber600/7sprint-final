@@ -62,7 +62,7 @@ func TestCafeCount(t *testing.T) {
 		}{{0, 0},
 			{1, 1},
 			{2, 2},
-			{100, len(cafeList[c])},
+			{100, min(len(cafeList[c]), 100)},
 		}
 		for _, v := range request {
 			strInt := strconv.Itoa(v.count)
@@ -71,16 +71,13 @@ func TestCafeCount(t *testing.T) {
 			req := httptest.NewRequest("GET", "/cafe?city="+c+"&count="+strInt, nil)
 			handler.ServeHTTP(response, req)
 			reqStr := strings.Split(response.Body.String(), ",")
-
+			require.Equal(t, http.StatusOK, response.Code)
 			if v.count > len(cafeList[c]) {
-				assert.Equal(t, len(cafeList[c]), len(reqStr))
-				require.Equal(t, http.StatusOK, response.Code)
+				assert.Equal(t, min(len(cafeList[c]), 100), len(reqStr))
 			} else if reqStr[0] == "" {
 				reqStr = reqStr[:0]
-				require.Equal(t, http.StatusOK, response.Code)
 				assert.Equal(t, v.want, len(reqStr))
 			} else {
-				require.Equal(t, http.StatusOK, response.Code)
 				assert.Equal(t, v.want, len(reqStr))
 			}
 		}
